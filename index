@@ -1,0 +1,819 @@
+MIT License
+
+Copyright (c) 2026 Aim Trainer contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies
+of the Software, and to permit persons to whom the Software is furnished to
+do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+# Aim Trainer
+
+A lightweight browser-based aim and eye warm-up application.
+
+## Features
+
+- Aim Trainer and Eye Trainer modes
+- Hover-to-hit gameplay
+- Session results
+- Daily training streak
+- Russian-language interface
+- Built-in default hit sound
+
+## Run locally
+
+1. Download or clone this repository.
+2. Open `index.html` in a modern web browser.
+3. No installation or build step is required.
+
+## Project structure
+
+```text
+Aim-Trainer/
+├── index.html
+├── README.md
+└── LICENSE
+```
+
+The application is currently distributed as a single HTML file. Its HTML, CSS, and JavaScript source are all contained in `index.html`. The default sound is embedded in that file.
+
+## Contributing
+
+Issues and pull requests are welcome. Please describe bugs clearly and include steps to reproduce them.
+
+## License
+
+This project is released under the MIT License. See `LICENSE`.
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aim Trainer</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--bg2:#101a2a;--panel:rgba(20,27,40,.66);--panel2:rgba(28,38,55,.88);--line:rgba(160,184,220,.15);--text:#edf3ff;--muted:#91a0b8;--accent:#83b5ff;--accent-rgb:131,181,255;--accent-soft:rgba(131,181,255,.18);--accent-line:rgba(131,181,255,.48);--good:#58d6a0;--danger:#ff6677;--glass:rgba(255,255,255,.045);--glass-opacity:.76;--glass-blur:22px}
+*{box-sizing:border-box}body{position:relative;isolation:isolate;margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% -10%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 42%),radial-gradient(ellipse at 90% 15%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 36%),linear-gradient(145deg,var(--bg),var(--bg2) 55%,var(--bg));color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.01em}
+body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:-1;width:42vw;height:42vw;border-radius:50%;filter:blur(70px);opacity:.28}body::before{left:-12vw;top:18vh;background:radial-gradient(circle,var(--accent-soft),transparent 68%)}body::after{right:-12vw;bottom:-18vh;background:radial-gradient(circle,rgba(111,88,170,.22),transparent 68%)}
+.app{position:relative;z-index:0;max-width:1260px;margin:0 auto;padding:26px 26px}.app.eye-mode{max-width:none;padding:16px 20px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;padding:4px 2px}.brand{font-size:24px;font-weight:780;letter-spacing:-.6px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}.card{background:linear-gradient(145deg,color-mix(in srgb,var(--panel) var(--glass-opacity),transparent),color-mix(in srgb,var(--panel2) var(--glass-opacity),transparent));border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.055);}.arena-card{padding:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:15px}.stat{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:23px;font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.5px}.arena{position:relative;width:100%;aspect-ratio:1/1;max-height:680px;margin:auto;background:#03060b;border:1px solid rgba(143,174,220,.19);border-radius:14px;overflow:hidden;cursor:default;touch-action:manipulation;box-shadow:inset 0 0 50px rgba(0,0,0,.38)}.target-area{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:1px dashed transparent;border-radius:5px;background:transparent;box-shadow:none;pointer-events:none;z-index:1;transition:width .12s ease,height .12s ease,border-color .12s ease,background .12s ease,box-shadow .12s ease}.target-area::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(145,177,225,.035),transparent 55%);opacity:0;transition:opacity .12s ease}.target-area.active{border:1px dashed rgba(145,177,225,.62);background:rgba(110,155,220,.045);box-shadow:inset 0 0 0 1px rgba(145,177,225,.08),0 0 22px rgba(80,130,200,.055)}.target-area.active::before{opacity:1}.target{position:absolute;border-radius:50%;background:#ff414d;box-shadow:0 0 24px #ff334455,0 0 55px #ff33441c;transform:translate(-50%,-50%);pointer-events:none}.aim-cursor{position:absolute;left:0;top:0;width:30px;height:30px;border:2px solid #dceaff;border-radius:50%;transform:translate3d(-50%,-50%,0);pointer-events:none;z-index:5;display:none;opacity:0;box-shadow:0 0 10px #70a7ff88;will-change:transform}.arena-msg{position:absolute;inset:0;display:grid;place-items:center;color:#718096;text-align:center;pointer-events:none;padding:20px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 15px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;}.btn.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 78%,#17263d),var(--accent));border-color:var(--accent-line);box-shadow:0 6px 22px var(--accent-soft)}.btn:hover{filter:brightness(1.13);transform:translateY(-1px)}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.side{padding:19px;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin;scrollbar-color:#34445d transparent}.section-title{font-size:15px;font-weight:730;letter-spacing:-.15px;margin:0 0 14px}.field{margin:0 0 16px}.field-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px}.field label{color:var(--text);font-weight:600;font-size:12px}.value{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700;font-size:12px}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}input[type=number],select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);outline:none}select:focus,input:focus{border-color:var(--accent)}.hint{color:var(--muted);font-size:11px;margin-top:5px;line-height:1.45}
+.side .hint{display:none!important}.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:18px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.toggle{display:flex;align-items:center;gap:8px;color:#d8e1ee}.results-overlay{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:20px;background:rgba(2,5,10,.78);backdrop-filter:blur(8px)}.results-overlay.show{display:flex}.results-panel{width:min(920px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:20px;background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:0 24px 90px rgba(0,0,0,.62)}.results-close{min-width:36px;width:36px;height:36px;padding:0;font-size:23px;line-height:1}.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.result-item{padding:12px;background:var(--panel2);border-radius:12px;border:1px solid rgba(160,184,220,.12)}.result-item small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2px}.result-item b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.sound{width:100%;font-size:12px}.foot{color:var(--muted);font-size:10px;margin-top:16px;line-height:1.5}.pill{border:1px solid rgba(116,168,239,.28);background:rgba(65,118,190,.12);border-radius:99px;padding:4px 10px;color:#b8d5ff;font-size:10px;letter-spacing:.6px}.chart-wrap{margin-top:17px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}.chart-wrap canvas{width:100%;height:190px;display:block}.hotkey-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.key-btn{min-width:105px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:7px 10px;cursor:pointer}.key-btn.waiting{border-color:var(--accent);color:var(--accent)}.language-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px}.language-row label{color:var(--text);font-size:12px;font-weight:650}.language-row select{width:125px;padding:7px 9px}.main-nav{display:flex;gap:8px;align-items:center;margin:-6px 0 18px}.nav-btn{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:12px;padding:9px 15px;font-weight:700;cursor:pointer}.nav-btn.active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--text)}.view-hidden{display:none!important}.eye-shell{height:calc(100vh - 126px);min-height:500px;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:#222;box-shadow:0 18px 55px rgba(0,0,0,.35)}.eye-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.eye-frame{width:100%;height:100%;border:0;display:block;background:#222}.appearance-select{width:100%}.compact .card{border-radius:14px}.compact .arena-card,.compact .side{padding:14px}.compact .field{margin-bottom:11px}.compact .stat{padding:9px 11px}.appearance-color{width:48px;height:34px;border:0;background:transparent;cursor:pointer}.click-mode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;color:var(--text);font-size:12px;font-weight:650}.click-mode-row input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex:none}.click-mode-field{padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+/* Appearance controls are driven by shared theme variables */
+:root{--accent-line:color-mix(in srgb,var(--accent) 55%,transparent);--accent-soft:color-mix(in srgb,var(--accent) 18%,transparent)}
+.btn.primary{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 72%,#101827),var(--accent));border-color:var(--accent-line);box-shadow:0 7px 24px var(--accent-soft);color:#07101d}
+.value,input[type=range],.key-btn.waiting{accent-color:var(--accent);color:var(--accent)}
+.eye-workspace{height:calc(100vh - 118px);min-height:620px;display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:14px}
+.eye-stage{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:radial-gradient(ellipse at 50% 48%,#30343b 0%,#24272d 62%,#1d2025 100%);box-shadow:inset 0 0 90px rgba(0,0,0,.24)}
+.eye-stage canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.eye-side{padding:18px;overflow:auto}.eye-side .field{margin-bottom:20px}.eye-stage-top{position:absolute;left:20px;top:17px;color:rgba(255,255,255,.72);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;pointer-events:none}.eye-stage-bottom{position:absolute;left:20px;bottom:16px;color:rgba(255,255,255,.5);font-size:11px;pointer-events:none}.eye-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#e8c52a;box-shadow:0 0 18px rgba(232,197,42,.35)}.eye-routine-nav{display:flex;align-items:center;gap:9px}.eye-routine-name{font-weight:750;font-size:13px;min-width:0}.eye-control-btn{width:34px;height:34px;padding:0;border-radius:10px;font-size:18px}.eye-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.eye-actions .btn{flex:1}.eye-readout{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:8px}.eye-warning{font-size:10px;line-height:1.45;color:var(--muted);margin-top:16px}
+@media(max-width:850px){.eye-workspace{height:auto;grid-template-columns:1fr}.eye-stage{height:55vh;min-height:360px}.eye-side{max-height:none}}
+@media(max-width:850px){.results-overlay{padding:10px}.results-panel{max-height:calc(100vh - 20px);padding:14px}.layout{grid-template-columns:1fr}.side{order:2;position:static;max-height:none}.stats{grid-template-columns:repeat(2,1fr)}.app{padding:15px}.result-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Beta 1.7: compact density is a genuinely space-saving layout, not just smaller card padding. */
+body.compact{font-size:12px;line-height:1.38;letter-spacing:0}
+body.compact .app{max-width:1440px;padding:12px 16px}
+body.compact .top{gap:10px;margin-bottom:12px;padding:0}
+body.compact .brand{font-size:21px}
+body.compact .sub{font-size:10px}
+body.compact .main-nav{gap:6px;margin:-2px 0 12px}
+body.compact .nav-btn{padding:7px 11px;border-radius:9px;font-size:12px}
+body.compact .layout{grid-template-columns:minmax(0,1fr) 292px;gap:12px}
+body.compact .card{border-radius:13px}
+body.compact .arena-card{padding:11px}
+body.compact .side{padding:12px;top:10px;max-height:calc(100vh - 20px)}
+body.compact .stats{gap:7px;margin-bottom:9px}
+body.compact .stat{padding:7px 9px;border-radius:10px}
+body.compact .stat span{font-size:9px;letter-spacing:.65px}
+body.compact .stat strong{font-size:19px}
+body.compact .arena{max-height:calc(100vh - 190px);border-radius:10px}
+body.compact .actions{gap:7px;margin-top:9px}
+body.compact .btn{padding:7px 10px;border-radius:8px;font-size:12px}
+body.compact .section-title{font-size:13px;margin-bottom:9px}
+body.compact .field{margin-bottom:8px}
+body.compact .field-head{margin-bottom:4px;gap:6px}
+body.compact .field label,.compact .language-row label{font-size:11px}
+body.compact .value{font-size:11px}
+body.compact input[type=number],body.compact select{padding:6px 8px;border-radius:8px;font-size:12px}
+body.compact input[type=range]{margin:2px 0;height:14px}
+body.compact .hint{font-size:9px;line-height:1.3;margin-top:3px}
+body.compact .divider{margin:10px 0}
+body.compact .language-row{margin-bottom:10px}
+body.compact .language-row select{padding:5px 7px}
+body.compact .hotkey-row{margin:6px 0;gap:6px}
+body.compact .key-btn{min-width:84px;padding:5px 7px;font-size:11px}
+body.compact .results{margin-top:12px;padding:12px}
+body.compact .result-grid{gap:7px}
+body.compact .result-item{padding:8px;border-radius:9px}
+body.compact .result-item small{font-size:9px}
+body.compact .result-item b{font-size:16px}
+body.compact .chart-wrap{margin-top:10px;padding:9px}
+body.compact .chart-wrap canvas{height:150px}
+body.compact .foot{font-size:9px;margin-top:10px}
+body.compact .eye-workspace{height:calc(100vh - 94px);grid-template-columns:minmax(0,1fr) 215px;gap:10px}
+body.compact .eye-side{padding:11px}
+body.compact .eye-side .field{margin-bottom:12px}
+body.compact .eye-routine-nav{gap:6px}
+body.compact .eye-routine-name{font-size:11px}
+body.compact .eye-control-btn{width:29px;height:29px;border-radius:8px}
+body.compact .eye-actions{gap:6px;margin-top:10px}
+body.compact .eye-readout{font-size:10px;margin-top:5px}
+body.compact .eye-warning{font-size:9px;margin-top:10px}
+@media(max-width:850px){body.compact .app{padding:10px}body.compact .layout{grid-template-columns:1fr}body.compact .side{position:static;max-height:none}body.compact .arena{max-height:none}body.compact .eye-workspace{height:auto;grid-template-columns:1fr}body.compact .eye-stage{height:55vh;min-height:360px}}
+
+/* Beta 2.4 daily training streak */
+.streak-card{display:flex;align-items:center;gap:22px;margin:-4px 0 16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--panel2) 88%,transparent),color-mix(in srgb,var(--panel) 76%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.streak-main{display:flex;align-items:center;gap:10px;min-width:190px}.streak-flame{font-size:29px;line-height:1;filter:drop-shadow(0 2px 8px rgba(255,155,45,.22))}.streak-number{font-size:20px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.streak-number small{font-size:11px;font-weight:600;color:var(--muted)}.streak-caption,.streak-best span{font-size:10px;color:var(--muted)}.streak-best{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:1px solid var(--line);min-width:100px}.streak-best strong{font-size:16px;font-variant-numeric:tabular-nums}.streak-week{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto}.streak-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:25px}.streak-day span{font-size:9px;color:var(--muted)}.streak-day b{font-size:15px;line-height:1.2;color:var(--muted);font-weight:500}.streak-day.done b{color:#ffad43}.streak-day.today span{color:var(--text)}
+@media(max-width:650px){.streak-card{gap:12px;flex-wrap:wrap;padding:10px}.streak-main{min-width:0;flex:1}.streak-best{min-width:70px;padding-left:10px}.streak-week{width:100%;justify-content:space-between;margin:0}.streak-day{flex:1}}
+
+
+.preset-manager{padding:10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.preset-controls{display:flex;gap:7px;margin-top:7px}
+.preset-controls select,.preset-controls input{min-width:0;flex:1}
+.preset-manager>.btn{width:100%;margin-top:7px}
+.preset-controls .btn{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div><div class="brand">Aim Trainer <span class="pill">WINDOWS 1.0</span></div><div class="sub" data-i18n="subtitle">Тренажёр точности и реакции для Windows</div></div>
+    
+  </header>
+  <nav class="main-nav" aria-label="Навигация" data-i18n-aria="main_navigation">
+    <button class="nav-btn active" id="navAim" data-i18n="aim_tab">Aim Trainer</button>
+    <button class="nav-btn" id="navEye" data-i18n="eye_tab">Eye Trainer</button>
+  </nav>
+  <section class="streak-card" id="streakCard" aria-label="Серия тренировок" data-i18n-aria="training_streak">
+    <div class="streak-main"><div class="streak-flame">🔥</div><div><div class="streak-number"><span id="streakCurrent">0</span> <small data-i18n="streak_days">дней подряд</small></div><div class="streak-caption" data-i18n="streak_caption">Тренируйся каждый день</div></div></div>
+    <div class="streak-best"><span data-i18n="streak_best">Лучший стрик</span><strong id="streakBest">0</strong></div>
+    <div class="streak-week" id="streakWeek" aria-label="Последние семь дней"></div>
+  </section>
+  <section id="aimView">
+  <main class="layout">
+    <section>
+      <div class="card arena-card">
+        <div class="stats">
+          <div class="stat"><span data-i18n="hp_counter">HP / счётчик</span><strong id="hpTop">100</strong></div>
+          <div class="stat"><span data-i18n="remaining">Осталось</span><strong id="timeTop">60.0s</strong></div>
+          <div class="stat"><span data-i18n="balls">Шары</span><strong id="ballsTop">0</strong></div>
+          <div class="stat"><span data-i18n="score">Очки</span><strong id="scoreTop">0</strong></div>
+        </div>
+        <div class="arena" id="arena" aria-label="Игровое поле">
+          <div class="target-area" id="targetArea" aria-hidden="true"></div>
+          <div class="arena-msg" id="arenaMsg">Нажми «Начать», чтобы запустить тренировку</div>
+          <div class="target" id="target" hidden></div>
+          <div class="aim-cursor" id="aimCursor"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="startBtn" data-i18n="start">Начать тренировку</button>
+          <button class="btn" id="resetBtn" data-i18n="reset">Сбросить</button>
+          <button class="btn" id="statsBtn" disabled data-i18n="results">Результаты</button>
+        </div>
+        
+      </div>
+      <div class="results-overlay" id="results" aria-hidden="true">
+       <div class="card results-panel" role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
+        <div class="row"><h2 class="section-title" id="resultsTitle" data-i18n="run_results">Результаты забега</h2><div class="row"><span class="pill" data-i18n="last_run">Последний забег</span><button class="btn results-close" id="closeResults" type="button" aria-label="Закрыть результаты">×</button></div></div>
+        <div class="result-grid">
+          <div class="result-item"><small data-i18n="time">Время</small><b id="rTime">—</b></div>
+          <div class="result-item"><small data-i18n="balls">Шары</small><b id="rBalls">—</b></div>
+          <div class="result-item"><small data-i18n="score">Очки</small><b id="rScore">—</b></div>
+          <div class="result-item"><small data-i18n="balls_sec">Среднее шаров/сек</small><b id="rRate">—</b></div>
+          <div class="result-item"><small data-i18n="avg_reaction">Средняя реакция</small><b id="rReact">—</b></div>
+          <div class="result-item"><small data-i18n="best_reaction">Лучшая реакция</small><b id="rBestReact">—</b></div>
+          <div class="result-item"><small data-i18n="worst_reaction">Худшая реакция</small><b id="rWorstReact">—</b></div>
+          <div class="result-item"><small data-i18n="hp_restored">Пополнено HP</small><b id="rHealed">—</b></div>
+          <div class="result-item"><small data-i18n="max_combo">Макс. серия</small><b id="rCombo">—</b></div>
+          <div class="result-item"><small data-i18n="pressure_label">Pressure</small><b id="rPressure">—</b></div>
+          <div class="result-item"><small data-i18n="starting_hp">Starting HP</small><b id="rHp">—</b></div>
+          <div class="result-item"><small data-i18n="end_reason">Причина завершения</small><b id="rReason">—</b></div>
+        </div>
+        <div class="chart-wrap"><div class="row"><b data-i18n="reaction_time">Время реакции</b><small class="foot" data-i18n="chart_hint">Каждая точка — одно попадание</small></div><canvas id="reactionChart" width="900" height="230"></canvas></div>
+       </div>
+      </div>
+    </section>
+    <aside class="card side">
+      <div class="language-row"><label for="language" data-i18n="language">Язык интерфейса</label><select id="language" aria-label="Language"><option value="ru">Русский</option><option value="en">English</option></select></div>
+      <h2 class="section-title" data-i18n="settings">Настройки тренировки</h2>
+      <div class="field preset-manager">
+        <label data-i18n="ball_presets">Пресеты шара</label>
+        <div class="preset-controls">
+          <select id="ballPresetSelect" aria-label="Ball preset"><option value="" data-i18n="no_presets">Нет сохранённых пресетов</option></select>
+          <button class="btn" id="loadBallPreset" type="button" data-i18n="load_preset">Загрузить</button>
+        </div>
+        <div class="preset-controls">
+          <input id="ballPresetName" type="text" maxlength="24" placeholder="Название пресета" data-i18n-placeholder="preset_name">
+          <button class="btn primary" id="saveBallPreset" type="button" data-i18n="save_preset">Сохранить</button>
+        </div>
+        <button class="btn" id="deleteBallPreset" type="button" data-i18n="delete_preset">Удалить выбранный</button>
+      </div>
+      <div class="field"><div class="field-head"><label for="pressure" data-i18n="pressure_label">Pressure</label><span class="value" id="pressureVal">60</span></div><input id="pressure" type="range" min="0" max="1000" value="60"></div>
+      <div class="field"><div class="field-head"><label for="hp" data-i18n="starting_hp">Starting HP</label><span class="value" id="hpVal">100</span></div><input id="hp" type="range" min="100" max="1000" step="10" value="100"><div class="hint" data-i18n="hp_min">Минимум — 100 HP.</div></div>
+      <div class="field"><div class="field-head"><label for="spawnAreaSize" data-i18n="spawn_area_size">Размер квадрата появления шара</label><span class="value" id="spawnAreaSizeVal">100%</span></div><input id="spawnAreaSize" type="range" min="50" max="100" step="5" value="100"></div>
+      <div class="field"><div class="field-head"><label for="range" data-i18n="movement_range">Target Movement Range</label><span class="value" id="rangeVal">100%</span></div><input id="range" type="range" min="25" max="100" value="100"><div class="hint" data-i18n="range_hint">Ограничивает расстояние до следующей позиции шара.</div></div>
+      <div class="field"><div class="field-head"><label for="targetSize" data-i18n="target_size">Target Size</label><span class="value" id="targetSizeVal">60 px</span></div><input id="targetSize" type="range" min="10" max="120" value="60"></div>
+      <div class="field"><div class="field-head"><label for="cursorSize" data-i18n="cursor_size">Cursor Size (размер хитбокса)</label><span class="value" id="cursorSizeVal">30 px</span></div><input id="cursorSize" type="range" min="5" max="80" value="30"><div class="hint" data-i18n="cursor_hint">Влияет только на невидимую область попадания, не меняет системный курсор.</div></div>
+      <div class="field"><div class="field-head"><label for="hitboxOpacity" data-i18n="hitbox_visibility">Видимость хитбокса</label><span class="value" id="hitboxOpacityVal">0%</span></div><input id="hitboxOpacity" type="range" min="0" max="100" value="0"><div class="hint" data-i18n="hitbox_hint">0% — хитбокс полностью невидим. При увеличении можно увидеть его границы.</div></div>
+      <div class="field click-mode-field"><label class="click-mode-row"><span data-i18n="click_mode">Попадание по клику</span><input id="clickMode" type="checkbox"></label><div class="hint" data-i18n="click_mode_hint">Если включено, шар засчитывается только после нажатия левой кнопки мыши на цели.</div></div>
+      <div class="field"><div class="field-head"><label for="duration" data-i18n="duration">Длительность забега</label></div><select id="duration"><option value="30" data-i18n="sec30">30 секунд</option><option value="60" selected data-i18n="sec60">60 секунд</option><option value="90" data-i18n="sec90">90 секунд</option><option value="120" data-i18n="sec120">120 секунд</option><option value="0" data-i18n="unlimited">Без ограничения</option></select><div class="hint" data-i18n="duration_hint">Отдельный лимит времени; Pressure действует на HP, а не на таймер.</div></div>
+      <div class="divider"></div>
+      <h2 class="section-title" data-i18n="hotkeys">Горячие клавиши</h2>
+      <div class="hotkey-row"><label data-i18n="start_run">Начать забег</label><button class="key-btn" id="keyStart" data-action="start">Space</button></div>
+      <div class="hotkey-row"><label data-i18n="quick_reset">Быстрый сброс</label><button class="key-btn" id="keyReset" data-action="reset">R</button></div>
+      <div class="divider"></div>
+      <h2 class="section-title" data-i18n="hit_sound">Звук попадания</h2>
+      <div class="field"><label for="soundFile" data-i18n="choose_sound">Выбрать WAV / MP3 / OGG</label><input class="sound" id="soundFile" type="file" accept=".wav,.mp3,.ogg,audio/*"><div class="hint" id="soundName" data-i18n="default_sound">Используется стандартный звук или Sounds/pop.wav.</div></div>
+      <div class="field"><div class="field-head"><label for="soundVolume" data-i18n="sound_volume">Громкость попадания</label><span class="value" id="soundVolumeVal">70%</span></div><input id="soundVolume" type="range" min="0" max="100" value="70"><div class="hint" data-i18n="sound_volume_hint">0% — без звука, 100% — максимальная громкость.</div></div>
+      <button class="btn" id="testSound" data-i18n="test_sound">Проверить звук</button>
+      <div class="divider"></div>
+      <h2 class="section-title" data-i18n="colors">Цвета</h2>
+      <div class="field row"><label for="targetColor" data-i18n="target_color">Цвет шара</label><input id="targetColor" type="color" value="#ff414d"></div>
+      <div class="field row"><label for="bgColor" data-i18n="arena_color">Фон поля</label><input id="bgColor" type="color" value="#030507"></div>
+      <div class="divider"></div>
+      <h2 class="section-title" data-i18n="appearance">Внешний вид приложения</h2>
+      <div class="field"><label for="themePreset" data-i18n="theme_preset">Готовая тема</label><select id="themePreset" class="appearance-select"><option value="midnight" data-i18n="theme_midnight">Midnight Blue</option><option value="graphite" data-i18n="theme_graphite">Graphite</option><option value="violet" data-i18n="theme_violet">Violet Glass</option><option value="emerald" data-i18n="theme_emerald">Emerald</option><option value="rose" data-i18n="theme_rose">Rose</option><option value="ocean" data-i18n="theme_ocean">Ocean</option><option value="amber" data-i18n="theme_amber">Amber</option><option value="crimson" data-i18n="theme_crimson">Crimson</option></select></div>
+      <div class="field row"><label for="customBg" data-i18n="custom_bg">Цвет фона приложения</label><input class="appearance-color" id="customBg" type="color" value="#080b12"></div>
+      <div class="field row"><label for="customPanel" data-i18n="custom_panel">Цвет панелей</label><input class="appearance-color" id="customPanel" type="color" value="#172235"></div>
+      <div class="field row"><label for="customText" data-i18n="custom_text">Цвет текста</label><input class="appearance-color" id="customText" type="color" value="#edf3ff"></div>
+      <div class="field row"><label for="customAccent" data-i18n="custom_accent">Цвет акцентов</label><input class="appearance-color" id="customAccent" type="color" value="#83b5ff"></div>
+      <div class="field"><div class="field-head"><label for="glassOpacity" data-i18n="glass_opacity">Прозрачность панелей</label><span class="value" id="glassOpacityVal">90%</span></div><input id="glassOpacity" type="range" min="55" max="100" value="90"></div>
+      <div class="field"><label for="density" data-i18n="ui_density">Плотность интерфейса</label><select id="density" class="appearance-select"><option value="comfortable" data-i18n="comfortable">Обычная</option><option value="compact" data-i18n="compact" selected>Компактная</option></select></div>
+      <button class="btn" id="resetAllSettings" type="button" data-i18n="reset_all_settings">Сбросить все настройки</button>
+      <div class="divider"></div>
+    </aside>
+  </main>
+  </section>
+  <section id="eyeView" class="view-hidden">
+    <div class="eye-toolbar"><div><div class="section-title" style="margin:0" data-eye-ru="Eye Trainer" data-eye-en="Eye Trainer">Eye Trainer</div></div></div>
+    <div class="eye-workspace" id="eyeWorkspace">
+      <div class="eye-stage" id="eyeStage"><div class="eye-stage-top" data-eye-ru="FOCUS AREA" data-eye-en="FOCUS AREA">FOCUS AREA</div><canvas id="eyeCanvas"></canvas><div class="eye-stage-bottom" id="eyeStatus" hidden></div></div>
+      <aside class="card eye-side">
+        <div class="eye-routine-nav"><button class="btn eye-control-btn" id="routinePrev" aria-label="Предыдущее упражнение" data-i18n-aria="previous_routine">‹</button><div style="flex:1;min-width:0"><div class="eye-routine-name" id="routineName">Плавное слежение</div><div class="hint" id="routineCount">Упражнение 1 из 4</div></div><button class="btn eye-control-btn" id="routineNext" aria-label="Следующее упражнение" data-i18n-aria="next_routine">›</button></div>
+        <div class="divider"></div>
+        <div class="field"><div class="field-head"><label for="eyeSpeed" data-eye-ru="Скорость" data-eye-en="Speed">Скорость</label><span class="value" id="eyeSpeedVal">45%</span></div><input id="eyeSpeed" type="range" min="10" max="200" value="45"></div>
+        <div class="field"><div class="field-head"><label for="eyeSize" data-eye-ru="Размер точки" data-eye-en="Dot size">Размер точки</label><span class="value" id="eyeSizeVal">18 px</span></div><input id="eyeSize" type="range" min="6" max="40" value="18"></div>
+        <div class="divider"></div>
+        <div class="section-title" data-eye-ru="Цвета упражнения" data-eye-en="Exercise colors">Цвета упражнения</div>
+        <div class="field row"><label for="eyeBgColor" data-eye-ru="Цвет поля" data-eye-en="Stage color">Цвет поля</label><input class="appearance-color" id="eyeBgColor" type="color" value="#24272d"></div>
+        <div class="field row"><label for="eyeDotColor" data-eye-ru="Цвет цели" data-eye-en="Target color">Цвет цели</label><input class="appearance-color" id="eyeDotColor" type="color" value="#e8c52a"></div>
+      </aside>
+    </div>
+  </section>
+</div>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const arena=$('arena'), target=$('target'), aimCursor=$('aimCursor');
+ let running=false, hp=100, score=0, balls=0, startAt=0, lastAt=0, elapsed=0, remaining=60, reactions=[], reactionPoints=[], soundUrl=null, audio=null, raf=0, lastHit=0, prevPointer=null, hpRecovered=0, combo=0, maxCombo=0, captureAction=null, lastEndReason=null;
+ const CLICK_MODE_KEY='aimTrainerClickModeV1';
+ let clickMode=false;
+ const settings=()=>({pressure:+$('pressure').value, startingHp:+$('hp').value, scorePer:35, range:Math.max(25,+$('range').value), spawnAreaSize:Math.max(50,Math.min(100,+$('spawnAreaSize').value)), targetSize:+$('targetSize').value, duration:+$('duration').value});
+ const BALL_PRESETS_KEY='aimTrainerBallPresetsV1';
+ let ballPresets=[];
+ try{const stored=JSON.parse(localStorage.getItem(BALL_PRESETS_KEY)||'[]');ballPresets=Array.isArray(stored)?stored.filter(p=>p&&typeof p==='object'&&typeof p.name==='string'&&p.name.trim()).slice(0,100):[];}catch(e){ballPresets=[];}
+ function currentBallPreset(){
+  return {
+   pressure:+$('pressure').value,hp:+$('hp').value,range:+$('range').value,
+   spawnAreaSize:+$('spawnAreaSize').value,targetSize:+$('targetSize').value,
+   cursorSize:+$('cursorSize').value,hitboxOpacity:+$('hitboxOpacity').value,
+   duration:+$('duration').value,targetColor:$('targetColor').value,
+   clickMode:!!$('clickMode').checked
+  };
+ }
+ function saveBallPresets(){
+  try{localStorage.setItem(BALL_PRESETS_KEY,JSON.stringify(ballPresets));}catch(e){}
+ }
+ function renderBallPresets(){
+  const select=$('ballPresetSelect'),selected=select.value;
+  select.innerHTML='';
+  if(!ballPresets.length){
+   const opt=document.createElement('option');opt.value='';opt.textContent=tr('no_presets');select.appendChild(opt);
+  }else{
+   ballPresets.forEach((p,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=String(p.name||'Preset '+(i+1));select.appendChild(opt);});
+   if(selected!==''&&ballPresets[+selected])select.value=selected;
+  }
+  $('loadBallPreset').disabled=!ballPresets.length;
+  $('deleteBallPreset').disabled=!ballPresets.length;
+ }
+ function applyBallPreset(p){
+  ['pressure','hp','range','spawnAreaSize','targetSize','cursorSize','hitboxOpacity','duration','targetColor'].forEach(k=>{if(p[k]!==undefined&&$(k))$(k).value=String(p[k]);});
+  $('clickMode').checked=!!p.clickMode;clickMode=!!p.clickMode;
+  updateLabels();target.style.background=$('targetColor').value;
+  if(running)placeTarget(true);
+ }
+ $('saveBallPreset').addEventListener('click',()=>{
+  const name=$('ballPresetName').value.trim();
+  if(!name){$('ballPresetName').focus();return;}
+  const existing=ballPresets.findIndex(p=>String(p.name||'').toLowerCase()===name.toLowerCase());
+  const entry={name,...currentBallPreset()};
+  if(existing>=0)ballPresets[existing]=entry;else ballPresets.push(entry);
+  saveBallPresets();renderBallPresets();$('ballPresetSelect').value=String(existing>=0?existing:ballPresets.length-1);
+  $('ballPresetName').value='';
+ });
+ $('loadBallPreset').addEventListener('click',()=>{
+  const i=+$('ballPresetSelect').value;if(ballPresets[i])applyBallPreset(ballPresets[i]);
+ });
+ $('deleteBallPreset').addEventListener('click',()=>{
+  const i=+$('ballPresetSelect').value;if(!ballPresets[i])return;
+  ballPresets.splice(i,1);saveBallPresets();renderBallPresets();
+ });
+ // Initial rendering happens inside applyLanguage(), after translations are initialized.
+
+ const SPAWN_AREA_KEY='aimTrainerSpawnAreaSizeV1';
+
+ const translations={
+  ru:{aim_tab:'Тренировка аима',eye_tab:'Eye Trainer',appearance:'Внешний вид приложения',theme_preset:'Готовая тема',theme_midnight:'Полночный синий',theme_graphite:'Графит',theme_violet:'Фиолетовое стекло',theme_emerald:'Изумруд',theme_rose:'Розовый',theme_ocean:'Океан',theme_amber:'Янтарный',theme_crimson:'Багровый',custom_bg:'Цвет фона приложения',custom_panel:'Цвет панелей',custom_text:'Цвет текста',custom_accent:'Цвет акцентов',glass_opacity:'Прозрачность панелей',ui_density:'Плотность интерфейса',reset_all_settings:'Сбросить все настройки',comfortable:'Обычная',compact:'Компактная',eye_description:'BlinkCamp — упражнения для глаз в полноэкранной области',open_blinkcamp:'Открыть сайт отдельно',fullscreen:'На весь экран',subtitle:'Тренажёр точности и реакции для Windows',language:'Язык интерфейса',settings:'Настройки тренировки',ball_presets:'Пресеты шара',no_presets:'Нет сохранённых пресетов',load_preset:'Загрузить',preset_name:'Название пресета',save_preset:'Сохранить',delete_preset:'Удалить выбранный',pressure_label:'Pressure',starting_hp:'Начальное HP',movement_range:'Дальность перемещения шара',spawn_area_size:'Размер квадрата появления шара',target_size:'Размер шара',hp_counter:'HP / счётчик',remaining:'Осталось',balls:'Шары',score:'Очки',start:'Начать тренировку',reset:'Сбросить',results:'Результаты',run_results:'Результаты забега',last_run:'Последний забег',time:'Время',balls_sec:'Среднее шаров/сек',avg_reaction:'Средняя реакция',best_reaction:'Лучшая реакция',worst_reaction:'Худшая реакция',hp_restored:'Пополнено HP',max_combo:'Макс. серия',end_reason:'Причина завершения',reaction_time:'Время реакции',chart_hint:'Каждая точка — одно попадание',hp_min:'Минимум — 100 HP.',range_hint:'Ограничивает расстояние до следующей позиции шара.',cursor_size:'Cursor Size (размер хитбокса)',cursor_hint:'Влияет только на невидимую область попадания, не меняет системный курсор.',hitbox_visibility:'Видимость хитбокса',hitbox_hint:'0% — хитбокс полностью невидим. При увеличении можно увидеть его границы.',click_mode:'Попадание по клику',click_mode_hint:'Если включено, шар засчитывается только после нажатия левой кнопки мыши на цели.',duration:'Длительность забега',sec30:'30 секунд',sec60:'60 секунд',sec90:'90 секунд',sec120:'120 секунд',unlimited:'Без ограничения',duration_hint:'В бесконечном режиме Pressure выше 0 постепенно повышает расход HP каждые 10 секунд. Pressure 0 — бесконечная тренировка.',hotkeys:'Горячие клавиши',start_run:'Начать забег',quick_reset:'Быстрый сброс',hotkey_hint:'Нажми на клавишу справа, затем нажми нужную кнопку на клавиатуре.',hit_sound:'Звук попадания',sound_volume:'Громкость попадания',sound_volume_hint:'0% — без звука, 100% — максимальная громкость.',choose_sound:'Выбрать WAV / MP3 / OGG',default_sound:'Встроенный звук попадания (sound1.ogg).',test_sound:'Проверить звук',colors:'Цвета',target_color:'Цвет шара',arena_color:'Фон поля',footer:'Aim Trainer для Windows. Пресеты, статистика и настройки хранятся локально на этом компьютере.',start_prompt:'Нажми «Начать», чтобы запустить тренировку',run_over_hp:'HP закончились — забег завершён',run_over_time:'Время вышло — забег завершён',run_active:'Забег идёт…',start_again:'Начать заново',no_reaction:'Пока нет данных о реакции',capture:'Нажми клавишу…',selected:'Выбран: ',reason_hp:'HP = 0',reason_time:'Таймер',reason_reset:'Сброс',streak_days:'дней подряд',streak_caption:'Тренируйся каждый день',streak_best:'Лучший стрик',main_navigation:'Навигация',training_streak:'Серия тренировок',previous_routine:'Предыдущее упражнение',next_routine:'Следующее упражнение'},
+  en:{aim_tab:'Aim Trainer',eye_tab:'Eye Trainer',appearance:'App appearance',theme_preset:'Preset theme',theme_midnight:'Midnight Blue',theme_graphite:'Graphite',theme_violet:'Violet Glass',theme_emerald:'Emerald',theme_rose:'Rose',theme_ocean:'Ocean',theme_amber:'Amber',theme_crimson:'Crimson',custom_bg:'Application background',custom_panel:'Panel color',custom_text:'Text color',custom_accent:'Accent color',glass_opacity:'Panel opacity',ui_density:'Interface density',reset_all_settings:'Reset all settings',comfortable:'Comfortable',compact:'Compact',eye_description:'Original eye-tracking exercises in a full-screen workspace',open_blinkcamp:'Open reference website',fullscreen:'Fullscreen',subtitle:'Aim and reaction trainer for Windows',language:'Interface language',settings:'Training settings',ball_presets:'Ball presets',no_presets:'No saved presets',load_preset:'Load',preset_name:'Preset name',save_preset:'Save',delete_preset:'Delete selected',pressure_label:'Pressure',starting_hp:'Starting HP',movement_range:'Target Movement Range',spawn_area_size:'Target spawn area size',target_size:'Target Size',hp_counter:'HP / counter',remaining:'Remaining',balls:'Targets hit',score:'Score',start:'Start training',reset:'Reset',results:'Results',run_results:'Run results',last_run:'Last run',time:'Time',balls_sec:'Average targets/sec',avg_reaction:'Average reaction',best_reaction:'Best reaction',worst_reaction:'Worst reaction',hp_restored:'HP restored',max_combo:'Max. streak',end_reason:'End reason',reaction_time:'Reaction time',chart_hint:'Each point represents one hit',hp_min:'Minimum — 100 HP.',range_hint:'Limits the distance to the target’s next position.',cursor_size:'Cursor Size (hitbox size)',cursor_hint:'Only affects the invisible hit area; the system cursor stays unchanged.',hitbox_visibility:'Hitbox visibility',hitbox_hint:'0% — the hitbox is fully invisible. Increase this to see its outline.',click_mode:'Require click to hit',click_mode_hint:'When enabled, a target only counts after a left mouse click on it.',duration:'Run duration',sec30:'30 seconds',sec60:'60 seconds',sec90:'90 seconds',sec120:'120 seconds',unlimited:'Unlimited',duration_hint:'In unlimited mode, Pressure above 0 increases HP drain every 10 seconds. Pressure 0 gives endless practice.',hotkeys:'Hotkeys',start_run:'Start run',quick_reset:'Quick reset',hotkey_hint:'Click the key on the right, then press the desired key on your keyboard.',hit_sound:'Hit sound',sound_volume:'Hit volume',sound_volume_hint:'0% — muted, 100% — maximum volume.',choose_sound:'Choose WAV / MP3 / OGG',default_sound:'Built-in hit sound (sound1.ogg).',test_sound:'Test sound',colors:'Colors',target_color:'Target color',arena_color:'Arena background',footer:'Aim Trainer for Windows. Presets, statistics and settings are stored locally on this computer.',start_prompt:'Press “Start training” to begin',run_over_hp:'Out of HP — run finished',run_over_time:'Time is up — run finished',run_active:'Run in progress…',start_again:'Start again',no_reaction:'No reaction data yet',capture:'Press a key…',selected:'Selected: ',reason_hp:'HP = 0',reason_time:'Timer',reason_reset:'Reset',streak_days:'days in a row',streak_caption:'Train every day',streak_best:'Best streak',main_navigation:'Main navigation',training_streak:'Training streak',previous_routine:'Previous exercise',next_routine:'Next exercise'}
+ };
+ let language='ru';
+ function tr(key){return translations[language][key]||translations.ru[key]||key;}
+
+ // Daily streak: one qualifying session per local calendar day.
+ const STREAK_KEY='aimTrainerDailyStreakV1';
+ let streakData={current:0,best:0,lastDay:null,days:[]},eyeActiveMs=0;
+ const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+ const dayNumber=str=>{if(!str)return NaN;const a=str.split('-').map(Number);return Date.UTC(a[0],a[1]-1,a[2])/86400000;};
+ const isValidDay=s=>{if(typeof s!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;const [y,m,d]=s.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,d));return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;};
+ function loadStreak(){
+  try{
+   const v=JSON.parse(localStorage.getItem(STREAK_KEY)||'null');
+   if(v&&typeof v==='object'){
+    streakData={
+     current:Math.max(0,Math.floor(+v.current||0)),
+     best:Math.max(0,Math.floor(+v.best||0)),
+     lastDay:isValidDay(v.lastDay)?v.lastDay:null,
+     days:Array.isArray(v.days)?v.days.filter(isValidDay).slice(-60):[]
+    };
+   }
+  }catch(e){}
+  const today=localDay();
+  if(streakData.lastDay){
+   const gap=dayNumber(today)-dayNumber(streakData.lastDay);
+   if(gap>1){streakData.current=0;saveStreak();return;}
+   if(gap<0){streakData.current=0;streakData.lastDay=null;saveStreak();return;}
+  }
+  renderStreak();
+ }
+ function saveStreak(){try{localStorage.setItem(STREAK_KEY,JSON.stringify(streakData));}catch(e){}renderStreak();}
+ function awardTrainingDay(source){
+  const today=localDay();
+  if(streakData.lastDay===today)return false;
+  const diff=streakData.lastDay?dayNumber(today)-dayNumber(streakData.lastDay):null;
+  if(streakData.lastDay&&diff<=0)return false;
+  streakData.current=diff===1?streakData.current+1:1;
+  streakData.best=Math.max(streakData.best,streakData.current);
+  streakData.lastDay=today;
+  if(!streakData.days.includes(today))streakData.days.push(today);
+  streakData.days=streakData.days.slice(-60);
+  saveStreak();
+  return true;
+ }
+ function renderStreak(){const cur=$('streakCurrent'),best=$('streakBest'),week=$('streakWeek');if(!cur||!best||!week)return;cur.textContent=streakData.current;best.textContent=streakData.best;const today=new Date(),names=language==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];let html='';for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const done=streakData.days.includes(key);html+='<div class="streak-day'+(done?' done':'')+(i===0?' today':'')+'"><span>'+names[d.getDay()]+'</span><b>'+(done?'🔥':'·')+'</b></div>';}week.innerHTML=html;}
+ loadStreak();
+ function applyLanguage(lang){language=lang==='en'?'en':'ru';document.documentElement.lang=language;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(translations[language][key])el.textContent=translations[language][key];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(translations[language][key])el.placeholder=translations[language][key];});document.querySelectorAll('#themePreset option[data-i18n]').forEach(o=>{const key=o.dataset.i18n;if(translations[language][key])o.textContent=translations[language][key];});document.querySelectorAll('[data-eye-ru]').forEach(el=>{el.textContent=el.getAttribute(language==='en'?'data-eye-en':'data-eye-ru');});if(typeof routines!=='undefined'&&$('routineName')){$('routineName').textContent=routines[eyeIndex][language];$('routineCount').textContent=(language==='en'?'Exercise ':'Упражнение ')+(eyeIndex+1)+(language==='en'?' of '+routines.length:' из '+routines.length);}$('language').value=language;$('arena').setAttribute('aria-label',language==='en'?'Game arena':'Игровое поле');if(!running){if(lastEndReason&&$('results').classList.contains('show')){$('arenaMsg').textContent=lastEndReason==='hp'?tr('run_over_hp'):lastEndReason==='time'?tr('run_over_time'):tr('start_prompt');$('startBtn').textContent=tr('start_again');}else{$('arenaMsg').textContent=tr('start_prompt');$('startBtn').textContent=tr('start');}}else $('startBtn').textContent=tr('run_active');if(lastEndReason && $('results').classList.contains('show'))$('rReason').textContent=lastEndReason==='hp'?tr('reason_hp'):lastEndReason==='time'?tr('reason_time'):tr('reason_reset');if($('soundFile').files[0])$('soundName').textContent=tr('selected')+$('soundFile').files[0].name;document.querySelectorAll('[data-i18n-aria]').forEach(el=>{const key=el.dataset.i18nAria;if(translations[language][key])el.setAttribute('aria-label',translations[language][key]);});if(typeof renderBallPresets==='function')renderBallPresets();if(typeof routineHint==='function'&&$('eyeStatus')&&$('eyeStatus').textContent)$('eyeStatus').textContent=routineHint();paintHotkeys();drawReactionChart();renderStreak();}
+ try{language=localStorage.getItem('aimTrainerLanguage')||'ru';}catch(e){}
+ $('language').addEventListener('change',()=>{applyLanguage($('language').value);try{localStorage.setItem('aimTrainerLanguage',language);}catch(e){}});
+ $('clickMode').checked=clickMode;
+ $('clickMode').addEventListener('change',()=>{clickMode=$('clickMode').checked;});
+
+ // App navigation and visual customization
+ const appRoot=document.querySelector('.app'), aimView=$('aimView'), eyeView=$('eyeView');
+ function switchView(which){const eye=which==='eye';if(!eye)eyeActiveMs=0;aimView.classList.toggle('view-hidden',eye);eyeView.classList.toggle('view-hidden',!eye);$('navAim').classList.toggle('active',!eye);$('navEye').classList.toggle('active',eye);appRoot.classList.toggle('eye-mode',eye);}
+ $('navAim').addEventListener('click',()=>switchView('aim'));
+ $('navEye').addEventListener('click',()=>{switchView('eye');startEye();requestAnimationFrame(()=>setTimeout(resizeEye,60));});
+
+ const themes={
+  midnight:{bg:'#080d18',bg2:'#101d31',panel:'#17263b',panel2:'#1d3049',line:'#344b68',text:'#edf4ff',muted:'#91a7c3',accent:'#83b5ff'},
+  graphite:{bg:'#101216',bg2:'#1b2028',panel:'#242a33',panel2:'#303844',line:'#48515e',text:'#f0f2f5',muted:'#a8b0bc',accent:'#c1c9d4'},
+  violet:{bg:'#100d1c',bg2:'#211735',panel:'#2b2042',panel2:'#392b55',line:'#594574',text:'#f5efff',muted:'#b7a8d1',accent:'#b69aff'},
+  emerald:{bg:'#081713',bg2:'#10271f',panel:'#17372c',panel2:'#204638',line:'#356b54',text:'#eafff3',muted:'#9bc7b1',accent:'#65d6ad'},
+  rose:{bg:'#1a0d14',bg2:'#2a1520',panel:'#3b1e2c',panel2:'#4a2938',line:'#75465a',text:'#fff0f5',muted:'#d0a8b8',accent:'#ff8fb3'},
+  ocean:{bg:'#07171d',bg2:'#0b2b35',panel:'#103946',panel2:'#174b59',line:'#2b7180',text:'#e9fbff',muted:'#94c4ce',accent:'#55d8e8'},
+  amber:{bg:'#191208',bg2:'#2b1d0b',panel:'#3b2a12',panel2:'#4d3718',line:'#80602a',text:'#fff7e8',muted:'#d2b98d',accent:'#ffc56b'},
+  crimson:{bg:'#190b0e',bg2:'#2a1118',panel:'#3b1922',panel2:'#4c202d',line:'#793748',text:'#fff0f2',muted:'#d0a0aa',accent:'#ff7185'}
+ };
+ function hexRgb(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255].join(',');}
+ function applyAppearance(save=true){
+  const bg=$('customBg').value,panel=$('customPanel').value,txt=$('customText').value,accent=$('customAccent').value;
+  const t=themes[$('themePreset').value]||themes.midnight;
+  document.documentElement.style.setProperty('--bg',bg);document.documentElement.style.setProperty('--bg2',t.bg2);
+  document.documentElement.style.setProperty('--panel',panel);document.documentElement.style.setProperty('--panel2',`color-mix(in srgb,${panel} 82%,${t.bg2})`);
+  document.documentElement.style.setProperty('--text',txt);document.documentElement.style.setProperty('--muted',t.muted);
+  document.documentElement.style.setProperty('--accent',accent);document.documentElement.style.setProperty('--line',t.line);
+  document.documentElement.style.setProperty('--accent-rgb',hexRgb(accent));
+  document.documentElement.style.setProperty('--accent-line',`color-mix(in srgb,${accent} 58%,transparent)`);
+  document.documentElement.style.setProperty('--accent-soft',`color-mix(in srgb,${accent} 19%,transparent)`);
+  document.documentElement.style.setProperty('--glass-opacity',$('glassOpacity').value+'%');
+  document.body.classList.toggle('compact',$('density').value==='compact');
+  $('glassOpacityVal').textContent=$('glassOpacity').value+'%';
+  if(save){try{localStorage.setItem('aimTrainerAppearance',JSON.stringify({theme:$('themePreset').value,bg,panel,txt,accent,opacity:$('glassOpacity').value,density:$('density').value}));}catch(e){}}
+ }
+ try{const a=JSON.parse(localStorage.getItem('aimTrainerAppearance')||'null');if(a){const t=themes[a.theme]||themes.midnight;$('themePreset').value=a.theme||'midnight';$('customBg').value=a.bg||t.bg;$('customPanel').value=a.panel||t.panel;$('customText').value=a.txt||t.text;$('customAccent').value=a.accent||t.accent;$('glassOpacity').value=a.opacity??90;$('density').value=a.density||'compact';}else{const t=themes.midnight;$('customBg').value=t.bg;$('customPanel').value=t.panel;$('customText').value=t.text;$('customAccent').value=t.accent;$('density').value='compact';}}catch(e){}
+ // Beta 2.6: restore the saved density; compact is only the first-launch default.
+ ['themePreset','customBg','customPanel','customText','customAccent','glassOpacity','density'].forEach(id=>$(id).addEventListener('input',()=>applyAppearance()));
+ $('themePreset').addEventListener('change',()=>{const t=themes[$('themePreset').value];$('customBg').value=t.bg;$('customPanel').value=t.panel;$('customText').value=t.text;$('customAccent').value=t.accent;applyAppearance();});
+ applyAppearance(false);
+ // Eye Trainer: original continuous tracking exercises with user-selectable colors.
+ const eyeCanvas=$('eyeCanvas'),eyeCtx=eyeCanvas.getContext('2d');
+ const routines=[
+  {ru:'Горизонтальное слежение',en:'Horizontal tracking',type:'horizontal'},
+  {ru:'Вертикальное слежение',en:'Vertical tracking',type:'vertical'},
+  {ru:'Диагональное слежение',en:'Diagonal tracking',type:'diagonal'},
+  {ru:'Круговое слежение',en:'Circular tracking',type:'circle'},
+  {ru:'Фигура восьмёрки',en:'Figure eight',type:'eight'},
+  {ru:'Квадратная траектория',en:'Square path',type:'square'},
+  {ru:'Зигзаг',en:'Zigzag',type:'zigzag'},
+  {ru:'Двойная волна',en:'Double wave',type:'wave'},
+  {ru:'Спираль',en:'Spiral',type:'spiral'},
+  {ru:'Треугольная траектория',en:'Triangle path',type:'triangle'},
+  {ru:'Эллиптическая орбита',en:'Elliptical orbit',type:'orbit'},
+  {ru:'Переменный темп',en:'Variable pace',type:'variable'},
+  {ru:'Периферическое внимание',en:'Peripheral awareness',type:'peripheral'},
+  {ru:'Переключение между целями',en:'Target switching',type:'switch'},
+  {ru:'Реакция на появление',en:'Appearance reaction',type:'reaction'},
+  {ru:'Цель среди отвлекающих',en:'Target among distractors',type:'distractors'}
+ ];
+ let eyeIndex=0,eyeRunning=false,eyeLastFrame=0,eyeRaf=0,eyeLastJump=0,eyePoint={x:.5,y:.5},eyeElapsed=0,eyePhase=0,eyeReactionAt=0,eyeReactionReady=false,eyeReactionCount=0,eyeReactionTotal=0;
+ function eyeText(ru,en){return language==='en'?en:ru;}
+ function routineHint(){return routines[eyeIndex].type==='peripheral'?eyeText('Держи взгляд свободно в центре на тонком крестике. Замечай яркие боковые сигналы, не переводя на них глаза.','Keep your gaze relaxed on the faint center cross. Notice the bright side signals without moving your eyes toward them.'):eyeText('Следи за точкой, не двигая головой','Follow the dot while keeping your head still');}
+ function resizeEye(){const r=$('eyeStage').getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(window.devicePixelRatio||1,2);eyeCanvas.width=Math.max(1,Math.floor(r.width*dpr));eyeCanvas.height=Math.max(1,Math.floor(r.height*dpr));eyeCtx.setTransform(dpr,0,0,dpr,0,0);drawEye();}
+ function updateEyeLabels(){$('eyeSpeedVal').textContent=$('eyeSpeed').value+'%';$('eyeSizeVal').textContent=$('eyeSize').value+' px';}
+ function chooseRoutine(n){eyeIndex=((n%routines.length)+routines.length)%routines.length;$('routineName').textContent=routines[eyeIndex][language];$('routineCount').textContent=eyeText('Упражнение ','Exercise ')+(eyeIndex+1)+eyeText(' из '+routines.length,' of '+routines.length);eyeElapsed=0;eyePhase=0;eyeLastJump=-1;eyePoint={x:.5,y:.5};eyeReactionReady=false;eyeReactionCount=0;eyeReactionTotal=0;drawEye();}
+ function drawEye(){const r=$('eyeStage').getBoundingClientRect(),w=r.width,h=r.height;if(!w||!h||!eyeCanvas.width)return;eyeCtx.clearRect(0,0,w,h);const phase=Number.isFinite(eyePhase)?eyePhase:0,type=(routines[eyeIndex]||routines[0]).type;let x=.5,y=.5;
+  if(type==='horizontal'){x=.5+.39*Math.sin(phase);}
+  else if(type==='vertical'){y=.5+.34*Math.sin(phase);}
+  else if(type==='diagonal'){const q=Math.sin(phase);x=.5+.36*q;y=.5+.29*Math.sin(phase+Math.PI/2);}
+  else if(type==='circle'){x=.5+.34*Math.cos(phase);y=.5+.34*Math.sin(phase);}
+  else if(type==='eight'){x=.5+.36*Math.sin(phase);y=.5+.23*Math.sin(phase*2);}
+  else if(type==='square'){const q=(phase/(Math.PI*2)%1+1)%1,seg=q*4,f=seg%1;if(seg<1){x=.18+.64*f;y=.18;}else if(seg<2){x=.82;y=.18+.64*f;}else if(seg<3){x=.82-.64*f;y=.82;}else{x=.18;y=.82-.64*f;}}
+  else if(type==='zigzag'){const q=((phase/(Math.PI*2))%1+1)%1;x=.14+.72*q;y=.5+(.28*(Math.floor(q*6)%2?1:-1));}
+  else if(type==='wave'){x=.5+.39*Math.sin(phase*.58);y=.5+.25*Math.sin(phase*1.16+Math.sin(phase*.29)*.7);}
+  else if(type==='saccade'){const sequence=[[.18,.2],[.78,.22],[.5,.78],[.22,.72],[.82,.78],[.5,.18]];if(eyeLastJump<0||eyePhase-eyeLastJump>Math.max(.34,1.35/(+$('eyeSpeed').value/45))){eyePoint=sequence[(Math.floor((eyePhase+1)*1.7))%sequence.length];eyeLastJump=eyePhase;}x=eyePoint.x;y=eyePoint.y;}
+  else if(type==='random'){if(eyeLastJump<0||eyePhase-eyeLastJump>Math.max(.4,1.6/(+$('eyeSpeed').value/45))){eyePoint={x:.12+Math.random()*.76,y:.14+Math.random()*.72};eyeLastJump=eyePhase;}x=eyePoint.x;y=eyePoint.y;}
+  else if(type==='orbit'){const a=phase*1.08,rx=.25+.075*Math.sin(phase*.31),ry=.2+.065*Math.cos(phase*.27);x=.5+rx*Math.cos(a);y=.5+ry*Math.sin(a*1.12);}
+  else if(type==='variable'){const v=phase+Math.sin(phase*.32)*1.25;x=.5+.38*Math.sin(v);y=.5+.2*Math.sin(v*.62);}
+  else if(type==='peripheral'){x=.5;y=.5;}
+  else if(type==='switch'){const seq=[[.18,.2],[.82,.2],[.5,.5],[.18,.8],[.82,.8],[.5,.18]];const idx=Math.floor(phase*.7)%seq.length;const f=(phase*.7)%1;const a=seq[idx],b=seq[(idx+1)%seq.length];const smooth=f*f*(3-2*f);x=a[0]+(b[0]-a[0])*smooth;y=a[1]+(b[1]-a[1])*smooth;}
+  else if(type==='reaction'){if(eyeLastJump<0||eyePhase-eyeLastJump>Math.max(.7,2.4/(+$('eyeSpeed').value/45))){eyePoint={x:.12+Math.random()*.76,y:.14+Math.random()*.72};eyeLastJump=eyePhase;eyeReactionAt=performance.now();eyeReactionReady=true;}x=eyePoint.x;y=eyePoint.y;}
+  else if(type==='distractors'){const seq=[[.18,.22],[.8,.22],[.5,.76],[.22,.72],[.8,.75]];const idx=Math.floor(phase*.58)%seq.length;const f=(phase*.58)%1;const a=seq[idx],b=seq[(idx+1)%seq.length];const smooth=f*f*(3-2*f);x=a[0]+(b[0]-a[0])*smooth;y=a[1]+(b[1]-a[1])*smooth;}
+  else if(type==='spiral'){const a=phase*.9,rad=.06+.29*(.5+.5*Math.sin(phase*.22));x=.5+rad*Math.cos(a);y=.5+rad*Math.sin(a);}
+  else if(type==='triangle'){const q=(phase/(Math.PI*2)%1+1)%1,pts=[[.5,.16],[.84,.8],[.16,.8],[.5,.16]],v=q*3,i=Math.min(2,Math.floor(v)),f=v-i;x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f;y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;}
+  else {x=.5+.36*Math.sin(phase);y=.5+.24*Math.sin(phase*1.7);}
+  x=Math.max(.08,Math.min(.92,x));y=Math.max(.08,Math.min(.92,y));
+  const px=x*w,py=y*h,rad=+$('eyeSize').value/2,col=$('eyeDotColor').value;
+  if(type==='distractors'){
+   const decoys=[[.18,.2],[.82,.2],[.5,.5],[.18,.8],[.82,.8]];
+   decoys.forEach((p,i)=>{const dx=p[0]*w,dy=p[1]*h;if(Math.hypot(dx-px,dy-py)>rad*2.5){eyeCtx.beginPath();eyeCtx.arc(dx,dy,Math.max(3,rad*.48),0,Math.PI*2);eyeCtx.fillStyle='rgba(190,195,205,.28)';eyeCtx.fill();}});
+  }
+  if(type==='peripheral'){
+   // The fixation marker is a faint cross, not a dot, so it does not compete with side targets.
+   const cx=w*.5,cy=h*.5,arm=Math.max(5,Math.min(9,rad*.8));
+   eyeCtx.beginPath();eyeCtx.moveTo(cx-arm,cy);eyeCtx.lineTo(cx+arm,cy);eyeCtx.moveTo(cx,cy-arm);eyeCtx.lineTo(cx,cy+arm);
+   eyeCtx.strokeStyle='rgba(190,205,225,.52)';eyeCtx.lineWidth=1.7;eyeCtx.stroke();
+   const spots=[[.15,.16],[.5,.11],[.85,.16],[.89,.5],[.85,.84],[.5,.89],[.15,.84],[.11,.5]];
+   const cycle=Math.floor(phase*.22),flash=(phase*.22)%1;
+   // A larger, high-contrast amber signal stays visible long enough to notice peripherally.
+   if(flash<.42){const q=spots[(cycle*5+2)%spots.length],tx=q[0]*w,ty=q[1]*h,tr=Math.max(7,rad*1.35);eyeCtx.beginPath();eyeCtx.arc(tx,ty,tr,0,Math.PI*2);eyeCtx.fillStyle='#ffbf5b';eyeCtx.fill();}
+  }else{
+   // A plain, solid dot: no halo, shadow, outline or highlight.
+   eyeCtx.beginPath();eyeCtx.arc(px,py,rad,0,Math.PI*2);eyeCtx.fillStyle=col;eyeCtx.fill();
+  }
+ }
+ function eyeTick(now){
+  if(!eyeRunning)return;
+  try{
+   const dt=Math.min(.05,Math.max(0,(now-eyeLastFrame)/1000||0));
+   eyeLastFrame=now;eyeElapsed+=dt;
+   if(!eyeView.classList.contains('view-hidden')&&document.visibilityState==='visible'&&document.hasFocus()){
+    eyeActiveMs+=dt*1000;
+    if(eyeActiveMs>=300000){awardTrainingDay('eye');eyeActiveMs=0;}
+   }
+   eyePhase+=dt*(+$('eyeSpeed').value/45)*2.5;
+   if(eyePhase>100000)eyePhase%=Math.PI*2000;
+   drawEye();
+  }catch(err){
+   console.error('Eye Trainer frame error:',err);
+   $('eyeStatus').textContent=eyeText('Ошибка кадра устранена — упражнение продолжает работу','A frame error was recovered — the exercise is continuing');
+  }finally{if(eyeRunning)eyeRaf=requestAnimationFrame(eyeTick);}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')eyeActiveMs=0;});
+ window.addEventListener('blur',()=>{eyeActiveMs=0;});
+ function startEye(){if(eyeRunning)return;eyeRunning=true;eyeLastFrame=performance.now();$('eyeStatus').textContent=routineHint();eyeRaf=requestAnimationFrame(eyeTick);}
+ 
+ eyeCanvas.addEventListener('pointerdown',e=>{
+  if(routines[eyeIndex].type!=='reaction'||!eyeRunning||!eyeReactionReady)return;
+  const rect=eyeCanvas.getBoundingClientRect(),dx=e.clientX-rect.left-eyePoint.x*rect.width,dy=e.clientY-rect.top-eyePoint.y*rect.height;
+  if(Math.hypot(dx,dy)<=Math.max(28,+$('eyeSize').value)){
+   const ms=Math.round(performance.now()-eyeReactionAt);eyeReactionCount++;eyeReactionTotal+=ms;eyeReactionReady=false;eyeLastJump=-1;
+   $('eyeStatus').textContent=eyeText('Реакция: ','Reaction: ')+ms+' ms · '+eyeText('Среднее: ','Average: ')+Math.round(eyeReactionTotal/eyeReactionCount)+' ms';
+  }
+ });
+ $('routinePrev').addEventListener('click',()=>{chooseRoutine(eyeIndex-1);$('eyeStatus').textContent=routineHint();});$('routineNext').addEventListener('click',()=>{chooseRoutine(eyeIndex+1);$('eyeStatus').textContent=routineHint();});
+ ['eyeSpeed','eyeSize'].forEach(id=>$(id).addEventListener('input',()=>{updateEyeLabels();if(!eyeRunning)drawEye();}));
+ $('eyeBgColor').addEventListener('input',()=>{$('eyeStage').style.background=$('eyeBgColor').value;});
+ $('eyeDotColor').addEventListener('input',()=>{if(!eyeRunning)drawEye();});
+ try{const ec=JSON.parse(localStorage.getItem('eyeTrainerColors')||'null');if(ec){$('eyeBgColor').value=ec.bg||'#24272d';$('eyeDotColor').value=ec.dot||'#e8c52a';}}catch(e){}
+ function saveEyeColors(){try{localStorage.setItem('eyeTrainerColors',JSON.stringify({bg:$('eyeBgColor').value,dot:$('eyeDotColor').value}));}catch(e){}}
+ $('eyeBgColor').addEventListener('change',saveEyeColors);$('eyeDotColor').addEventListener('change',saveEyeColors);$('eyeStage').style.background=$('eyeBgColor').value;
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')eyeActiveMs=0;});
+ window.addEventListener('resize',()=>setTimeout(resizeEye,50));
+ updateEyeLabels();chooseRoutine(0);startEye();
+ const defaultKeys={start:'Space',reset:'KeyR'};
+ let hotkeys={...defaultKeys};
+ try{const saved=JSON.parse(localStorage.getItem('aimTrainerHotkeys')||'{}');hotkeys={...hotkeys,...saved};delete hotkeys.results;}catch(e){}
+ const keyNames={Space:'Space',KeyR:'R',KeyE:'E',Enter:'Enter',Escape:'Esc',Tab:'Tab'};
+ function keyLabel(code){return keyNames[code]||code.replace(/^Key/,'').replace(/^Digit/,'');}
+ function paintHotkeys(){
+  $('keyStart').textContent=keyLabel(hotkeys.start);
+  $('keyReset').textContent=keyLabel(hotkeys.reset);
+ }
+ function resetAllSettings(){
+  if(running)reset();
+  const defaults={
+   pressure:60,hp:100,spawnAreaSize:100,range:100,targetSize:60,cursorSize:30,
+   hitboxOpacity:0,duration:60,soundVolume:70,targetColor:'#ff414d',
+   bgColor:'#111827',themePreset:'midnight',customBg:'#101827',
+   customPanel:'#172235',customText:'#edf3ff',customAccent:'#83b5ff',
+   glassOpacity:90,density:'compact',eyeSpeed:45,eyeSize:12,
+   eyeBgColor:'#24272d',eyeDotColor:'#e8c52a',language:'ru'
+  };
+  Object.entries(defaults).forEach(([id,value])=>{if($(id))$(id).value=String(value);});
+  $('clickMode').checked=false;clickMode=false;
+  try{
+   ['aimTrainerBallPresetsV1','aimTrainerAppearance','aimTrainerClickModeV1','aimTrainerSpawnAreaSizeV1',
+    'aimTrainerSoundVolumeV1','aimTrainerHotkeys','eyeTrainerColors',
+    'aimTrainerLanguage'].forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  hotkeys={...defaultKeys};paintHotkeys();ballPresets=[];renderBallPresets();
+  soundVolume=70;updateSoundVolumeLabel();
+  if($('soundFile'))$('soundFile').value='';
+  if(audio){try{audio.pause();}catch(e){}audio=null;}
+  if(soundUrl){try{URL.revokeObjectURL(soundUrl);}catch(e){}soundUrl=null;}
+  $('soundName').textContent=tr('default_sound');
+  $('eyeStage').style.background=$('eyeBgColor').value;
+  applyAppearance(true);updateLabels();updateEyeLabels();drawEye();
+  applyLanguage('ru');
+  try{localStorage.setItem('aimTrainerLanguage','ru');}catch(e){}
+ }
+ $('resetAllSettings').addEventListener('click',resetAllSettings);
+
+ ['start','reset'].forEach(action=>{
+  $('key'+action[0].toUpperCase()+action.slice(1)).addEventListener('click',()=>{
+   captureAction=action;
+   const b=$('key'+action[0].toUpperCase()+action.slice(1));
+   b.textContent=tr('capture');b.classList.add('waiting');
+  });
+ });
+ function drawReactionChart(){
+  const c=$('reactionChart');if(!c)return;
+  const ctx=c.getContext('2d'),w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#293447';ctx.lineWidth=1;
+  for(let i=1;i<=4;i++){const y=12+(h-38)*i/4;ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(w-12,y);ctx.stroke();}
+  if(!reactionPoints.length){
+   ctx.fillStyle='#93a1b5';ctx.font='16px system-ui';ctx.fillText(tr('no_reaction'),48, h/2);return;
+  }
+  const vals=reactionPoints.map(p=>p.ms),max=Math.max(100,...vals)*1.12,min=0;
+  const xAt=i=>48+(w-68)*(reactionPoints.length===1?0:i/(reactionPoints.length-1));
+  const yAt=v=>12+(h-38)*(1-(v-min)/(max-min));
+  ctx.strokeStyle='#70a7ff';ctx.lineWidth=2;ctx.beginPath();
+  reactionPoints.forEach((p,i)=>{const x=xAt(i),y=yAt(p.ms);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.stroke();
+  reactionPoints.forEach((p,i)=>{ctx.beginPath();ctx.arc(xAt(i),yAt(p.ms),3.5,0,Math.PI*2);ctx.fillStyle='#70a7ff';ctx.fill();});
+  ctx.fillStyle='#93a1b5';ctx.font='12px system-ui';
+  ctx.fillText('0 ms',8,h-12);ctx.fillText(Math.round(max)+' ms',8,20);
+ }
+ function updateLabels(){
+  const cs=+$('cursorSize').value;aimCursor.style.width=cs+'px';aimCursor.style.height=cs+'px';aimCursor.style.opacity=(+$('hitboxOpacity').value/100).toString();
+  $('hitboxOpacityVal').textContent=$('hitboxOpacity').value+'%';
+  $('pressureVal').textContent=$('pressure').value;
+  $('hpVal').textContent=$('hp').value;
+  $('rangeVal').textContent=$('range').value+'%';
+  $('spawnAreaSizeVal').textContent=$('spawnAreaSize').value+'%';
+  updateSpawnAreaVisual();
+  $('targetSizeVal').textContent=$('targetSize').value+' px';
+  $('cursorSizeVal').textContent=$('cursorSize').value+' px';
+ }
+ $('spawnAreaSize').addEventListener('input',()=>{updateLabels();if(running)placeTarget(true);});
+ ['pressure','hp','range','targetSize','cursorSize','hitboxOpacity'].forEach(id=>$(id).addEventListener('input',updateLabels));
+ $('targetColor').addEventListener('input',()=>target.style.background=$('targetColor').value);
+ $('bgColor').addEventListener('input',()=>arena.style.background=$('bgColor').value);
+ function updateSpawnAreaVisual(){
+  const pct=settings().spawnAreaSize;
+  const area=$('targetArea');if(!area)return;
+  area.style.width=pct+'%';area.style.height=pct+'%';
+  area.classList.toggle('active',pct<100);
+  area.setAttribute('aria-label',(language==='en'?'Target spawn area ':'Область появления шара ')+pct+'%');
+ }
+ function placeTarget(initial=false){
+  const box=arena.getBoundingClientRect(), size=settings().targetSize;
+  const radius=size/2, side=Math.min(box.width,box.height)*settings().spawnAreaSize/100;
+  const left=(box.width-side)/2+radius, top=(box.height-side)/2+radius;
+  const right=(box.width+side)/2-radius, bottom=(box.height+side)/2-radius;
+  const minX=Math.min(left,right),maxX=Math.max(left,right),minY=Math.min(top,bottom),maxY=Math.max(top,bottom);
+  const areaW=Math.max(1,maxX-minX),areaH=Math.max(1,maxY-minY);
+  let x=minX+Math.random()*areaW;
+  let y=minY+Math.random()*areaH;
+
+  if(!initial && lastHit){
+   const rangePct=settings().range/100;
+   // Sample only valid points inside the spawn rectangle. The previous
+   // implementation clamped points on a circle to the rectangle, which
+   // biased destinations toward its edges in small-area / high-range setups.
+   const maxDist=Math.hypot(areaW,areaH)*rangePct;
+   const minDist=Math.min(90,maxDist*.35);
+   const candidates=[];
+   let fallback=null, fallbackDistance=-1;
+   for(let i=0;i<160;i++){
+    const cx=minX+Math.random()*areaW;
+    const cy=minY+Math.random()*areaH;
+    const d=Math.hypot(cx-lastHit.x,cy-lastHit.y);
+    if(d<=maxDist && d>fallbackDistance){fallbackDistance=d;fallback={x:cx,y:cy};}
+    if(d>=minDist && d<=maxDist)candidates.push({x:cx,y:cy});
+   }
+   const chosen=candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:(fallback||{x:lastHit.x,y:lastHit.y});
+   if(chosen){x=chosen.x;y=chosen.y;}
+  }
+  target.style.width=size+'px';target.style.height=size+'px';
+  target.style.left=x+'px';target.style.top=y+'px';target.style.background=$('targetColor').value;
+ }
+ const SOUND_VOLUME_KEY='aimTrainerSoundVolumeV1';
+ let soundVolume=70;
+ // User-provided default hit sound is embedded in this standalone HTML file.
+ const DEFAULT_HIT_SOUND='data:audio/ogg;base64,T2dnUwACAAAAAAAAAAD+BQAAAAAAAG3v3lgBHgF2b3JiaXMAAAAAAoC7AAAAAAAAbaAHAAAAAAC4AU9nZ1MAAAAAAAAAAAAA/gUAAAEAAAASEzKLEX3///////////////////9TA3ZvcmJpcywAAABYaXBoLk9yZyBsaWJWb3JiaXMgSSAyMDE1MDEwNSAo4puE4puE4puE4puEKQMAAAAOAAAARU5DT0RFUj1FZGlzb24fAAAAVElUTEU9eW91dHViZV9zY2pRd1RNU1pEc19hdWRpbwgAAABDT01NRU5UPQEFdm9yYmlzK0JDVgEACAAAADFMIMWA0JBVAAAQAABgJCkOk2ZJKaWUoSh5mJRISSmllMUwiZiUicUYY4wxxhhjjDHGGGOMIDRkFQAABACAKAmOo+ZJas45ZxgnjnKgOWlOOKcgB4pR4DkJwvUmY26mtKZrbs4pJQgNWQUAAAIAQEghhRRSSCGFFGKIIYYYYoghhxxyyCGnnHIKKqigggoyyCCDTDLppJNOOumoo4466ii00EILLbTSSkwx1VZjrr0GXXxzzjnnnHPOOeecc84JQkNWAQAgAAAEQgYZZBBCCCGFFFKIKaaYcgoyyIDQkFUAACAAgAAAAABHkRRJsRTLsRzN0SRP8ixREzXRM0VTVE1VVVVVdV1XdmXXdnXXdn1ZmIVbuH1ZuIVb2IVd94VhGIZhGIZhGIZh+H3f933f930gNGQVACABAKAjOZbjKaIiGqLiOaIDhIasAgBkAAAEACAJkiIpkqNJpmZqrmmbtmirtm3LsizLsgyEhqwCAAABAAQAAAAAAKBpmqZpmqZpmqZpmqZpmqZpmqZpmmZZlmVZlmVZlmVZlmVZlmVZlmVZlmVZlmVZlmVZlmVZlmVZlmVZQGjIKgBAAgBAx3Ecx3EkRVIkx3IsBwgNWQUAyAAACABAUizFcjRHczTHczzHczxHdETJlEzN9EwPCA1ZBQAAAgAIAAAAAABAMRzFcRzJ0SRPUi3TcjVXcz3Xc03XdV1XVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVYHQkFUAAAQAACGdZpZqgAgzkGEgNGQVAIAAAAAYoQhDDAgNWQUAAAQAAIih5CCa0JrzzTkOmuWgqRSb08GJVJsnuamYm3POOeecbM4Z45xzzinKmcWgmdCac85JDJqloJnQmnPOeRKbB62p0ppzzhnnnA7GGWGcc85p0poHqdlYm3POWdCa5qi5FJtzzomUmye1uVSbc84555xzzjnnnHPOqV6czsE54Zxzzonam2u5CV2cc875ZJzuzQnhnHPOOeecc84555xzzglCQ1YBAEAAAARh2BjGnYIgfY4GYhQhpiGTHnSPDpOgMcgppB6NjkZKqYNQUhknpXSC0JBVAAAgAACEEFJIIYUUUkghhRRSSCGGGGKIIaeccgoqqKSSiirKKLPMMssss8wyy6zDzjrrsMMQQwwxtNJKLDXVVmONteaec645SGultdZaK6WUUkoppSA0ZBUAAAIAQCBkkEEGGYUUUkghhphyyimnoIIKCA1ZBQAAAgAIAAAA8CTPER3RER3RER3RER3RER3P8RxREiVREiXRMi1TMz1VVFVXdm1Zl3Xbt4Vd2HXf133f141fF4ZlWZZlWZZlWZZlWZZlWZZlCUJDVgEAIAAAAEIIIYQUUkghhZRijDHHnINOQgmB0JBVAAAgAIAAAAAAR3EUx5EcyZEkS7IkTdIszfI0T/M00RNFUTRNUxVd0RV10xZlUzZd0zVl01Vl1XZl2bZlW7d9WbZ93/d93/d93/d93/d939d1IDRkFQAgAQCgIzmSIimSIjmO40iSBISGrAIAZAAABACgKI7iOI4jSZIkWZImeZZniZqpmZ7pqaIKhIasAgAAAQAEAAAAAACgaIqnmIqniIrniI4oiZZpiZqquaJsyq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7ruq7rukBoyCoAQAIAQEdyJEdyJEVSJEVyJAcIDVkFAMgAAAgAwDEcQ1Ikx7IsTfM0T/M00RM90TM9VXRFFwgNWQUAAAIACAAAAAAAwJAMS7EczdEkUVIt1VI11VItVVQ9VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV1TRN0zSB0JCVAAAZAACExQehjFISk9Ra7MFYijEIpQblMYUUg5aEx5hCylFOomMKIeUwp9I5hoyR2mIKmTJCWfE9dowhhz0YnULoJAZCQ1YEAFEAAAZJIkkkyfI8okf0LM/jiTwRgOR5NI3nSZ5H83geAEn0eB5NkzyR59E0AQAAAQ4AAAEWQqEhKwKAOAEAiyR5HknyPJLkeTRNFCGKlqaJHs8TRZ4mikTTNKGalqZ5Is8TRZonikxRNWGanuiZJtN0VaapqlxZliG7nieaJtNUXaapqmRXliHLAAAALE8zTZpmijTNNImiacI0Lc0zTZommjTNNImiacI0PVFUVaapqkxTVbmu68J1PdFUVaKpqkxTVbmu68J1AQAASJ5mmjTNNGmaKRJF04RpWppnmjTNNGmaaBJF04RpeqboqkzTVZmiqlJd14XreqKpukxTVYmmqnJV14XrAgAA0EzRdYmiqxJFVWWargrV1UTTdYmi6hJFVWWaqgtVFVVTdpmm6zJN16WqrgvZFU3VlZmm6zJN16W6rgtXBgAAAAAAAAAAgKiassw0XZdpui7VdV24rmiqssw0XZdpui5XlV24rgAAgAEHAIAAE8pAoSErAYAoAACL40iSZXkex5EkS/M8jiNJmuZ5JMmyNE0UYVmaJorQNM8TRWia54kiAAACAAAKHAAAAmzQlFgcoNCQlQBASACAxXEkybI0zfNE0TRNk+RIkqZ5nueJommqKkmyLE3zPM8TRdNUVZZkWZrmeaJomqqqurAsTfM8UTRNVXVdaJqmiaIomqaqui40TfNEURRNU1VdF5rmeaJomqrqurIMPE8UTVNVXdd1AQAAAAAAAAAAAAAAAAAAAAAEAAAcOAAABBhBJxlVFmGjCRcegEJDVgQAUQAAgDGIMcWYYQpKKSU0ikEpJZQIQkippJRJSC211jIoKbXWWiWltFZayqSk1lJrmZTUWmutAACwAwcAsAMLodCQlQBAHgAAg5BSjDHGGEVIKcYYc44ipBRjjDlHEVKKMeeco5QqxRhzzlFKlWKMOecopUoxxphzlFLGGGPMOUqplIwx5hyllFLGGGOMUkopY4wxJgAAqMABACDARpHNCUaCCg1ZCQCkAgA4HMeyNE3TPE8UJcexLM8TRVE0TctxLMvzRFEUTZNlaZrniaJpqirL0jTPE0XTVFWm6XmiaJqq6rpU1fNE0TRV1XUBAAAAAAAAAAAAAQDgCQ4AQAU2rI5wUjQWWGjISgAgAwCAMQYhZAxCyBiEEEIIIYQQEgAAMOAAABBgQhkoNGQlAJAKAEAYoxRjzklJqTJGKecglNJaZZBSzkEopbVmKaWcg5JSa81SSjknJaXWmikZg1BKSq01lTIGoZSUWmvOiRBCSq3F2JwTIYSUWouxOSdjKSm1GGNzTsZSUmoxxuacU661FmPNSSmlXGstxloLAEBocAAAO7BhdYSTorHAQkNWAgB5AACQUkoxxhhjTCmlGGOMMaaUUowxxphTSinGGGPMOacUY4wx5pxjjDHGGHPOMcYYY4w55xhjjDHGnHPOMcYYY8455xhjjDHnnHOMMcaYAACgAgcAgAAbRTYnGAkqNGQlABAOAAAYw5RzzkEoJZUKIcYgdFBKSq1VCDEGIYRSUmotas45CCGUklJr0XPOQQihlJRai6qFUEopJaXWWnQtdFJKSam1GKOUIoSQUkqttRidEyGEklJqLcbmnIylpNRajDE252QsJaXWYoyxOeeca621FmOtzTnnXGspthhrbc45p3tsMdZYa3POOZ9bi63GWgsAMHlwAIBKsHGGlaSzwtHgQkNWAgC5AQCMUowx5pxzzjnnnHPOSaUYc845CCGEEEIIIZRKMeaccxBCCCGEEEIoGXPOOQchhBBCCCGEUErpnHMQQgghhBBCCKGU0jnnIIQQQgghhBBCKaVzzkEIIYQQQgghhFJKCCGEEEIIIYQQQgillFJCCCGEEEIIIYQQSimlhBBCCCGEEEIIIZRSSgkhhBBCCCGEEEIopZQSQgghhBBCCCWEUEoppZQQQgihhBBCCKGUUkopIYRSSikhhBBCKaWUUkIooYQQQgghlFJKKaWUEkIpIYQQQgillFJKKaWUUkIIIYQQSimllFJKKaWEUEIIIZRSSimllFJCKCWEEkIopZRSSimlhFBCCCGEUEoppZRSSgkhhBJCCKEAAKADBwCAACMqLcROM648AkcUMkxAhYasBADSAgAAQ6y11lprrbXWWmsNUtZaa6211lprrbVGKWuttdZaa6211lprqbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaa6211lprrbXWWmuttdZaSymllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSAdgFGw6A0RNGElJnGVYaceMJGCKQQkNWAgBpAQCAMYwx5hh0EEpJKaUKIecghE5CKq3FFmOEkHMQQiglpdZiizF4DkIIIZTSUmwxxlg8ByGEEFJqLcYYYwyyhVBKKSm11mKMtRbZQiillJRaizHWWoMxppSSUmqt1VhjrMUYE0pIqbXWYsy11mJ8rCWl1GKMscZYazHGthRSiS3GWGuNtRhhjGqtxVhjrbHWWowxwpUWYoq11lpzLUYIY3OLMdZYa665FmGM0bmVWmqNsdZaiy/GGGFrrDXGWmvOxRgjhLC1thprzTXXYowxxggfY6y11txzMcYYY4SQMcYaa865AIDcCAcAxAUjCamzDCuNuPEEDBFIoSGrAIAYAIAhAIRisgEAgAkOAAABVrArs7Rqo7ipk7zog8AndMRmZMilVMzkRNAjNdRiJdihFdzgBWChISsBADIAAMRZzTnHnCvkpLXYaiwVUg5SijF2yCDlJMVaMmQQg9Ri6hQyiEFqqXQMGQQlxlQ6hQyDXGMroWMOWquxpRI6CAAAgCAAwECEzAQCBVBgIAMADhASpACAwgJDx3AREJBLyCgwKBwTzkmnDQBAECIzRCJiMUhMqAaKiukAYHGBIR8AMjQ20i4uoMsAF3Rx14EQghCEIBYHUEACDk644Yk3POEGJ+gUlToQAAAAAAAIAHgAAEg2gIhoZuY4Ojw+QEJERkhKTE5QUlQEAAAAAAAQAD4AAJIVICKamTmODo8PkBCREZISkxOUFJUAAEAAAQAAAAAQQAACAgIAAAAAAAEAAAACAk9nZ1MABNAFAAAAAAAA/gUAAAIAAACIZvLwBl9R///hY+T4XvPfsefcb7znyPG95r9jz7nfeM+xiGFjh0WtVjUMw8bGohxaBzgIcqEA4HAIisfjIAyKhTAAgwc6pjAYFIpUSUiVhBMgDOHcboMWmAFmUjR69NERAMJ30wBDi74LPCFf/b23e5sf3NUT8tXfe7u3+cFd+YKtjZoWaygropQcKJSEAoAFCAGHJSCEGBpiGiweo4+OKomYW/omNn3TB60aOpu+aVVJUYkIQJCDzkYEunPbuO3/cy4ArucF/+Yx3drIzm3jtv/PuQC4nhf8m8d0ayMPgIjVYqddbG1Mq13saoetYVqsNnbaWAWrHXZei8rIyMggyqLiIluLKaahAmIapmEum93B0WY1FDENq8VqMQ3TMA3TMEXFNKyWY2uHnXbY1Q477bC1mIKo4ejgaLMaCqjFbrNactd1XWcjIqL6Pui6rkPf930FXdd16Pu+D9V1Xdeh7/s+mOq6Lun7fsNM11WH7fsNZDcysRFEOFVlKAAAACAUAlgYi0NgIhZFECKEwaEIHgAAEwgYBI/HY6hIEaChxlOj5GRYWgB4DI5AJEJYIkwAEIoAESMABM4YAjEcCmPwCMAScEQCBibgUBgmEAhYLBYHAyIeRREYMY6AyDkjTkAiDIhKYwITMxhMJomoNDqdQsUMBhURQAU6nUZFNDqVSmHSqJhGpSJMpdEw0KiYJKkMTNKodCBJAgONSgJiMAkSEEESVCqFTqdQqYhEFEQiJkZApzGpFEwAMBk0kqRQ6TQ6BRMMgkolMMlkMilMCkmhMxkkICqDwWTQGTSCiSkYM+gMRGFQmVQqQQcSU5kUgk5n0mkkja6jq0evHl09+uqjS6TV0Vc/ffXRq6MSC0mQiq4effXRq6MSGAArWj169dGrRysghSQWWh29+uirR1dhqWgVVaOrR1/99NVRCVLRanR19Oqjv356NcxC1Wh1dHX06tGroxVgRaujq0evHr16dDVaQaqOrj766+irj66OVpDU6K+fvqpGavTVUfXo1UgNk1avhvXo1aNVtEKrkCTW6NWjVbQaXQgNpEYr9OojFa2GISWzDnT0FSylRpEqdKTQ6mgVXQUM1rCiVXQVVUcSsyKFqqiKpsLEJCRURWpoKqoiwRAgKVRFU9HUkEKR0FRUUjWgIUkCUpEKg0EkGSSk0FRUIQUrksCkqbDCpBKIGVKwAiGhkk7CwsIjxGltWmMr+s5OIYbY2kQAfnO7r50bHsCB2vDmdl87NzyAA7UhEWcZSgIEAEBAQJIAAAAAAACtfQAOMVLdCU+nMDr2OtVpWKCpCw4xDWUwQqfEEBKKZMFSQIowgxGAi7QC0KoToA9NBBoAok6AqBMAfWgi';
+ try{audio=new Audio(DEFAULT_HIT_SOUND);audio.preload='auto';}catch(e){audio=null;}
+ try{const saved=localStorage.getItem(SOUND_VOLUME_KEY);if(saved!==null)soundVolume=Math.max(0,Math.min(100,Number(saved)||0));}catch(e){}
+ $('soundVolume').value=soundVolume;
+ function updateSoundVolumeLabel(){$('soundVolumeVal').textContent=soundVolume+'%';}
+ $('soundVolume').addEventListener('input',()=>{soundVolume=+$('soundVolume').value;updateSoundVolumeLabel();try{localStorage.setItem(SOUND_VOLUME_KEY,String(soundVolume));}catch(e){}});
+ function playSound(){
+  if(soundVolume<=0)return;
+  const volume=soundVolume/100;
+  if(audio){try{audio.volume=volume;audio.currentTime=0;audio.play();return;}catch(e){}}
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(620,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(180,ctx.currentTime+.07);g.gain.setValueAtTime(.14*volume,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.08);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09);setTimeout(()=>ctx.close(),200);}catch(e){}
+ }
+ updateSoundVolumeLabel();
+ function updateHud(){
+  $('hpTop').textContent=Math.max(0,Math.ceil(hp));
+  $('timeTop').textContent=settings().duration===0?'∞':Math.max(0,remaining).toFixed(1)+'s';
+  $('ballsTop').textContent=balls;$('scoreTop').textContent=score;
+ }
+ function finish(reason){
+  if(!running)return;const qualifies=(reason==='hp'||reason==='time'||(reason==='reset'&&settings().duration===0&&elapsed>=60));if(qualifies)awardTrainingDay('aim');lastEndReason=reason;running=false;aimCursor.style.display='none';cancelAnimationFrame(raf);target.hidden=true;$('arenaMsg').style.display='grid';$('arenaMsg').textContent=reason==='hp'?tr('run_over_hp'):reason==='time'?tr('run_over_time'):tr('reason_reset');
+  const actual=Math.max(.001,elapsed), avg=reactions.length?reactions.reduce((a,b)=>a+b,0)/reactions.length:0;
+  $('rTime').textContent=elapsed.toFixed(2)+' s';$('rBalls').textContent=balls;$('rScore').textContent=score;$('rRate').textContent=(balls/actual).toFixed(2);$('rReact').textContent=avg?avg.toFixed(1)+' ms':'—';
+  $('rBestReact').textContent=reactions.length?Math.min(...reactions).toFixed(1)+' ms':'—';
+  $('rWorstReact').textContent=reactions.length?Math.max(...reactions).toFixed(1)+' ms':'—';
+  $('rHealed').textContent=hpRecovered.toFixed(1);$('rCombo').textContent=maxCombo;
+  $('rPressure').textContent=settings().pressure;$('rHp').textContent=settings().startingHp;$('rReason').textContent=reason==='hp'?tr('reason_hp'):reason==='time'?tr('reason_time'):tr('reason_reset');
+  $('results').classList.add('show');$('results').setAttribute('aria-hidden','false');$('statsBtn').disabled=false;$('startBtn').textContent=tr('start_again');drawReactionChart();updateHud();
+ }
+ function tick(now){
+  if(!running)return;
+  elapsed=(now-startAt)/1000;
+  const dt=Math.min(.05,(now-lastAt)/1000||0);lastAt=now;
+  const s=settings();
+  // Pressure uses a square-root response: lower and mid values have a
+  // meaningful effect instead of feeling almost linear/easy, while 1000
+  // remains unchanged. Drain is normalized to Starting HP.
+  // Timed presets each use six escalation steps across their own duration:
+  // 30s: every 5s; 60s: every 10s; 90s: every 15s; 120s: every 20s.
+  // Each step compounds to a maximum 1.45x drain at the end of the run.
+  // Unlimited keeps its slower +6% / 10s ramp capped at 1.6x.
+  // Pressure 0 is always endless with no HP drain.
+  let ramp;
+  if(s.duration===0 && s.pressure>0){
+   const stage=Math.floor(elapsed/10);
+   ramp=Math.min(1+0.06*stage,1.6);
+  }else if(s.duration>0 && s.pressure>0){
+   const interval=s.duration/6;
+   const stage=Math.min(6,Math.floor(elapsed/interval));
+   ramp=Math.pow(2,stage/6);
+  }else{
+   ramp=1;
+  }
+  const pressureRatio=Math.sqrt(Math.max(0,Math.min(1,s.pressure/1000)));
+  const drainPerSecond=s.startingHp*0.15*pressureRatio;
+  hp-=drainPerSecond*ramp*dt;
+  if(s.duration>0)remaining=s.duration-elapsed;
+  updateHud();
+  if(hp<=0){hp=0;finish('hp');return;}
+  if(s.duration>0&&remaining<=0){remaining=0;finish('time');return;}
+  raf=requestAnimationFrame(tick);
+ }
+ function start(){
+  cancelAnimationFrame(raf);const s=settings();
+  running=true;hp=s.startingHp;aimCursor.style.display='block';prevPointer=null;score=0;balls=0;elapsed=0;remaining=s.duration||Infinity;reactions=[];reactionPoints=[];hpRecovered=0;combo=0;maxCombo=0;lastHit=null;
+  startAt=performance.now();lastAt=startAt;$('results').classList.remove('show');$('results').setAttribute('aria-hidden','true');$('arenaMsg').style.display='none';target.hidden=false;$('startBtn').textContent=tr('run_active');$('statsBtn').disabled=true;
+  placeTarget(true);updateHud();raf=requestAnimationFrame(tick);
+ }
+ function reset(){
+  if(running){finish('reset');return;}
+  running=false;aimCursor.style.display='none';prevPointer=null;
+  hp=settings().startingHp;score=0;balls=0;elapsed=0;remaining=settings().duration||Infinity;
+  target.hidden=true;$('arenaMsg').style.display='grid';$('arenaMsg').textContent=tr('start_prompt');
+  $('startBtn').textContent=tr('start');$('results').classList.remove('show');$('results').setAttribute('aria-hidden','true');
+  $('statsBtn').disabled=true;updateHud();
+ }
+ function registerHit(){
+  if(!running || target.dataset.hit==='1')return;
+  target.dataset.hit='1';
+  const now=performance.now();
+  if(lastHit){const rt=now-lastHit.time;reactions.push(rt);reactionPoints.push({t:(now-startAt)/1000,ms:rt});}
+  const s=settings(), heal=s.startingHp*0.05, before=hp;
+  hp=Math.min(s.startingHp,hp+heal);hpRecovered+=hp-before;
+  combo++;maxCombo=Math.max(maxCombo,combo);
+  balls++;score+=35;playSound();
+  lastHit={x:parseFloat(target.style.left),y:parseFloat(target.style.top),time:now};
+  placeTarget(false);target.dataset.hit='0';updateHud();
+ }
+ function getHitReach(){
+  const targetRadius=settings().targetSize/2;
+  const cursorRadius=(+$('cursorSize').value)/2;
+  // Cursor size remains adjustable, but cannot stack its entire radius on
+  // top of the target radius. Forgiveness is capped at 15% of target radius.
+  return targetRadius+Math.min(cursorRadius,targetRadius*.15);
+ }
+ function pointHitsTarget(p1,p2,tx,ty,reach){
+  // Проверяем весь пройденный отрезок, а не только конечную точку события.
+  // Так быстрые движения мыши не «перепрыгивают» хитбокс между кадрами.
+  const dx=p2.x-p1.x,dy=p2.y-p1.y,len2=dx*dx+dy*dy;
+  const t=len2?Math.max(0,Math.min(1,((tx-p1.x)*dx+(ty-p1.y)*dy)/len2)):0;
+  const px=p1.x+t*dx,py=p1.y+t*dy;
+  return Math.hypot(px-tx,py-ty)<=reach;
+ }
+ arena.addEventListener('pointermove',e=>{
+  const r=arena.getBoundingClientRect();
+  const samples=(typeof e.getCoalescedEvents==='function' ? e.getCoalescedEvents() : []);
+  if(!samples.length)samples.push(e);
+  for(const sample of samples){
+   const x=sample.clientX-r.left,y=sample.clientY-r.top;
+   // Только transform: не заставляем браузер пересчитывать layout на каждом движении.
+   aimCursor.style.display=running?'block':'none';
+   aimCursor.style.transform=`translate3d(${x}px,${y}px,0) translate3d(-50%,-50%,0)`;
+   if(running){
+    const tx=parseFloat(target.style.left),ty=parseFloat(target.style.top);
+    const reach=getHitReach();
+    const current={x,y};
+    const from=prevPointer||current;
+    if(!clickMode && pointHitsTarget(from,current,tx,ty,reach))registerHit();
+    prevPointer=current;
+   }else prevPointer={x,y};
+  }
+ });
+ arena.addEventListener('pointerdown',e=>{
+  if(!clickMode || !running || e.button!==0 || target.hidden)return;
+  const r=arena.getBoundingClientRect();
+  const point={x:e.clientX-r.left,y:e.clientY-r.top};
+  const tx=parseFloat(target.style.left),ty=parseFloat(target.style.top);
+  const reach=getHitReach();
+  if(pointHitsTarget(point,point,tx,ty,reach)){
+   e.preventDefault();
+   registerHit();
+   prevPointer=point;
+  }
+ });
+ arena.addEventListener('pointerenter',e=>{
+  const r=arena.getBoundingClientRect();
+  prevPointer={x:e.clientX-r.left,y:e.clientY-r.top};
+ });
+ arena.addEventListener('pointerleave',()=>{aimCursor.style.display='none';prevPointer=null;});
+ $('startBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',reset);
+ $('statsBtn').addEventListener('click',()=>{const show=!$('results').classList.contains('show');$('results').classList.toggle('show',show);$('results').setAttribute('aria-hidden',show?'false':'true');});
+ $('closeResults').addEventListener('click',()=>{$('results').classList.remove('show');$('results').setAttribute('aria-hidden','true');});
+ $('results').addEventListener('click',e=>{if(e.target===$('results')){$('results').classList.remove('show');$('results').setAttribute('aria-hidden','true');}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('results').classList.contains('show')){$('results').classList.remove('show');$('results').setAttribute('aria-hidden','true');}});
+ $('soundFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(soundUrl)URL.revokeObjectURL(soundUrl);soundUrl=URL.createObjectURL(f);audio=new Audio(soundUrl);audio.volume=soundVolume/100;$('soundName').textContent=tr('selected')+f.name;});
+ $('testSound').addEventListener('click',playSound);
+ function handleHotkey(e){
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(captureAction){
+   e.preventDefault();e.stopImmediatePropagation();
+   hotkeys[captureAction]=e.code;
+   try{localStorage.setItem('aimTrainerHotkeys',JSON.stringify(hotkeys));}catch(err){}
+   captureAction=null;paintHotkeys();
+   ['keyStart','keyReset'].forEach(id=>$(id).classList.remove('waiting'));
+   return;
+  }
+  if(e.target && (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable))return;
+  const action=Object.keys(hotkeys).find(k=>hotkeys[k]===e.code);
+  if(!action)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(action==='start'){if(!running)start();}
+  else if(action==='reset')reset();
+ }
+ document.addEventListener('keydown',handleHotkey,true);
+ applyLanguage(language);paintHotkeys();drawReactionChart();
+ updateLabels();reset();
+})();
+</script>
+</body></html>
