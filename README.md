@@ -1,7 +1,7 @@
 [Uploading README.md…]()
 # Aim Trainer
 
-A lightweight browser-based aim and eye warm-up application.
+A lightweight based aim and eye warm-up application.
 
 ## Features
 
